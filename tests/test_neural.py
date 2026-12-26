@@ -58,6 +58,18 @@ def test_neural_search_request_shape():
     assert body["lexical"]["limit"] == 5
 
 
+def test_max_ghost_score_goes_inside_lexical():
+    vector = NeuralVectorQuery(query="backend")
+    search = hirebase.NeuralSearchQuery(
+        vector=vector, lexical=hirebase.JobQuery(max_ghost_score=69)
+    )
+    body = ops.neural_search_request(search).json
+    assert body["lexical"] == {"max_ghost_score": 69}
+    assert "max_ghost_score" not in body
+    unset = ops.neural_search_request(hirebase.NeuralSearchQuery(vector=vector)).json
+    assert "max_ghost_score" not in unset["lexical"]
+
+
 def test_neural_search_resolves_slug(mock_sync_client):
     c = mock_sync_client
     c.transport.add(

@@ -38,6 +38,22 @@ def test_none_values_excluded():
     assert payload == {"job_titles": ["Eng"]}
 
 
+def test_max_ghost_score_is_left_out_unless_set():
+    # The API answers 422 to a field it doesn't know, so an unset filter must not be sent.
+    assert "max_ghost_score" not in JobQuery(job_titles=["Eng"]).to_payload()
+    assert "max_ghost_score" not in JobQuery(max_ghost_score=None).to_payload()
+    assert JobQuery(max_ghost_score=0).to_payload() == {"max_ghost_score": 0}
+
+
+def test_max_ghost_score_is_top_level_on_every_job_filter_route():
+    q = {"max_ghost_score": 69}
+    assert ops.search_jobs_request(q).json == q
+    assert ops.estimate_jobs_request(q).json == q
+    assert ops.insights_request(q).json == q
+    assert ops.company_insights_request("stripe", q).json == q
+    assert ops.export_jobs_request(q).json["search"] == q
+
+
 def test_search_request_overrides_page_and_limit():
     req = ops.search_jobs_request({"job_titles": ["Eng"]}, page=3, limit=25)
     assert req.method == "POST"
