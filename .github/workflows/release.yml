@@ -19,11 +19,13 @@ on:
 permissions:
   contents: read
 
+# GitHub-hosted on purpose: this repo is public, so those are free, and our own
+# runner doesn't take jobs from public repos (they would wait forever).
 jobs:
   test:
     # Pinned: setup-python has no Python 3.9 build for ubuntu-26.04, which
     # ubuntu-latest moves to from 2026-10-19. Drop the pin with 3.9 support.
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -53,7 +55,7 @@ jobs:
 
   build:
     needs: test
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.get_version.outputs.version }}
     steps:
@@ -82,7 +84,7 @@ jobs:
 
   publish:
     needs: build
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: ubuntu-24.04
     # The dedicated environment lets you add required reviewers / branch
     # restrictions before anything is published.
     environment:
@@ -103,7 +105,7 @@ jobs:
     name: Notify Slack
     needs: [test, build, publish]
     if: always()
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: ubuntu-24.04
     env:
       SLACK_WEBHOOK_URL: ${{ secrets.NOTIFICATIONS_WEBHOOK_URL }}
       GITHUB_EVENT_NAME: ${{ github.event_name }}
