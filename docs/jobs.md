@@ -87,6 +87,7 @@ result = client.jobs.search(query)
 | `visa` | `bool` | Only visa-sponsoring jobs |
 | `include_expired` | `bool` | Include expired postings |
 | `hide_recruiting_agencies` | `bool` | Drop agency listings |
+| `max_ghost_score` | `int` | 0-100. Keep jobs with this `ghost_score` or lower, and jobs with none. Use `69` to leave out ghost jobs (very old or evergreen postings). |
 | `sort_by` | `str` | `relevance`, `date_posted`, `salary`, ... |
 | `page` / `limit` | `int` | Pagination |
 
@@ -124,6 +125,12 @@ print(job.salary_range, job.yoe_range, job.experience_level)
 
 Jobs also carry Hirebase scores when available: `compensation_value_score`,
 `growth_score`, `prestige_score`, `flexibility_score`, etc.
+
+`ghost_score` (0-100, or `None`) is the risk that a posting is stale or evergreen,
+and `ghost_reasons` lists what raised it. 70 or more means the employer's page
+dates the posting 2+ years back (LinkedIn: 1+), it is a talent pool or general
+application, or it is 1-2 years old and was reposted unchanged. About 5% of live
+jobs score that high. Most are still open on the employer's page, just very old.
 
 ---
 

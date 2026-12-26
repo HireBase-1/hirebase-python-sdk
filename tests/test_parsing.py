@@ -35,6 +35,18 @@ def test_parse_job_handles_id_alias():
     assert job.id == "xyz"
 
 
+def test_parse_job_ghost_fields():
+    scored = Job.model_validate(
+        {"_id": "a", "ghost_score": 80, "ghost_reasons": ["posted_over_2_years_ago"]}
+    )
+    assert scored.ghost_score == 80
+    assert scored.ghost_reasons == ["posted_over_2_years_ago"]
+    unscored = Job.model_validate({"_id": "b", "ghost_score": None, "ghost_reasons": []})
+    assert unscored.ghost_score is None and unscored.ghost_reasons == []
+    missing = Job.model_validate({"_id": "c"})  # e.g. exports, which don't carry them
+    assert missing.ghost_score is None and missing.ghost_reasons is None
+
+
 def test_parse_task_helpers():
     task = ops.parse_task(
         {"id": "t1", "state": "finished", "result": {"download_url": "u"}},

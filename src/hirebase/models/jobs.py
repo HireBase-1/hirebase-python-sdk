@@ -79,6 +79,12 @@ class Job(BoundModel):
     prestige_score: Optional[float] = None
     growth_score: Optional[float] = None
 
+    # 0-100, or None when there is nothing to judge by. 70+ means the posting is
+    # very old or evergreen (a talent pool or general application), not that it
+    # is closed. ``ghost_reasons`` names what raised it.
+    ghost_score: Optional[int] = None
+    ghost_reasons: Optional[List[str]] = None
+
     score: Optional[float] = None
     vector_score: Optional[float] = Field(
         default=None,
@@ -150,6 +156,11 @@ class JobQuery(BaseModel):
     hide_recruiting_agencies: Optional[bool] = None
     filter_incomplete_jobs: Optional[bool] = None
     return_raw_description: Optional[bool] = None
+
+    # Keep jobs with this ``ghost_score`` or lower, and jobs with none (69 leaves
+    # out ghost jobs). Must default to None: the API rejects unknown fields, so
+    # it is only sent when set.
+    max_ghost_score: Optional[int] = None
 
     # Pagination / sorting
     sort_by: Optional[str] = None
